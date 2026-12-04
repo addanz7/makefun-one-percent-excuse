@@ -1,28 +1,43 @@
+"""Entry point for The One Percent Excuse.
+
+Reads the laptop's single-line excuse from the text file sitting next to
+this script and hands it to the grader through $MAKEFUN_OUTPUT_DIR.
+"""
+
 import os
 
-ENTRY_FILE = "excuse.txt"
+TEXT_FILE = "excuse.txt"
+FALLBACK_DIR = "/output"
+LOWER = 1
+UPPER = 200
 
 
-def load_entry():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ENTRY_FILE)
-    with open(path, encoding="utf-8") as f:
-        return f.read().strip()
+def read_excuse():
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, TEXT_FILE), encoding="utf-8") as handle:
+        return handle.read().strip()
 
 
-def main():
-    text = load_entry()
-    if not 1 <= len(text) <= 200:
-        raise ValueError("entry must be 1-200 characters, got %d" % len(text))
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def save_excuse(line):
+    target = os.environ.get("MAKEFUN_OUTPUT_DIR", FALLBACK_DIR)
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-            f.write(text)
+        os.makedirs(target, exist_ok=True)
+        with open(os.path.join(target, "entry.txt"), "w", encoding="utf-8") as handle:
+            handle.write(line)
     except OSError:
         pass
-    print(text)
-    return text
+
+
+def run():
+    line = read_excuse()
+    if not LOWER <= len(line) <= UPPER:
+        raise ValueError(
+            "excuse must be %d-%d characters, got %d" % (LOWER, UPPER, len(line))
+        )
+    save_excuse(line)
+    print(line)
+    return line
 
 
 if __name__ == "__main__":
-    main()
+    run()
